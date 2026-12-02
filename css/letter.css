@@ -1,0 +1,143 @@
+/* ==========================================================================
+   FOR SRI — letter.css
+   The reading experience: paper surface, handwriting, fold creases.
+   ========================================================================== */
+
+.paper {
+  position: relative;
+  width: min(calc(100% - 36px), 720px);
+  background-color: var(--paper);
+  background-image: var(--grain);
+  border-radius: 8px;
+  box-shadow:
+    0 1px 2px rgba(81, 68, 74, 0.10),
+    0 6px 18px -8px rgba(81, 68, 74, 0.14),
+    0 26px 64px -20px rgba(81, 68, 74, 0.34);
+  padding:
+    clamp(30px, 6.5vw, 60px)
+    clamp(24px, 6.5vw, 60px)
+    clamp(40px, 8vw, 70px);
+  overflow: hidden;
+  outline: none;
+}
+
+/* The "current fold" edge while the paper is still unfolding. The edge
+   always rests on a line boundary (see js/letter.js), so a slim crease
+   shading is enough: it deepens towards the edge, softens descender tips
+   in the last few pixels and finishes on a hairline — never tall enough
+   to wash out a readable line. */
+.paper::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  z-index: 2;
+  background:
+    linear-gradient(180deg,
+      rgba(81, 68, 74, 0) 0%,
+      rgba(81, 68, 74, 0.05) 55%,
+      rgba(81, 68, 74, 0.11) 100%),
+    linear-gradient(180deg,
+      rgba(255, 253, 248, 0) 0%,
+      rgba(255, 253, 248, 0.55) 62%,
+      rgba(255, 253, 248, 0.8) 100%);
+  border-bottom: 1px solid rgba(138, 116, 122, 0.30);
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.paper.is-fully-open::after { opacity: 0; }
+
+/* ---- Tiny floral at the paper's top corner ---- */
+
+.paper-corner {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 56px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ---- Fold creases placed by js/letter.js ---- */
+
+.fold-crease {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 16px;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.7) 46%,
+    rgba(138, 116, 122, 0.075) 80%,
+    rgba(138, 116, 122, 0.045) 100%);
+  border-radius: 3px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ---- The letter itself ---- */
+
+.letter-body {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-hand);
+  font-weight: 500;
+  font-size: clamp(22.5px, 6vw, 27px);
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.letter-body p { margin: 0 0 1.45em; }
+
+.letter-greeting {
+  font-size: 1.16em;
+  font-weight: 600;
+  color: #4C3E45;
+  margin-bottom: 1.1em;
+}
+
+.letter-signoff {
+  margin-top: 2.5em;
+  text-align: right;
+}
+
+.letter-signoff p { margin: 0; }
+
+.letter-signoff .sig-name {
+  display: inline-block;
+  font-size: 1.24em;
+  font-weight: 600;
+  color: #4C3E45;
+  transform: rotate(-2.5deg);
+  transform-origin: left bottom;
+}
+
+/* ---- Closing flourish ---- */
+
+.letter-flourish {
+  position: relative;
+  z-index: 1;
+  margin-top: 46px;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 1.3s ease 0.25s;
+}
+
+.letter-flourish.is-inview { opacity: 0.9; }
+
+.letter-flourish svg { width: min(170px, 44%); }
+
+/* ---- Breathing room under the paper (the "desk") ---- */
+
+.desk-spacer {
+  flex: none;
+  /* Guarantees scrollable room so the unfolding can begin on every screen:
+     initial paper (55svh) + spacer (50svh) + top padding > viewport. */
+  height: 50vh;
+  height: 50svh;
+  min-height: 280px;
+}

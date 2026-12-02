@@ -1,0 +1,106 @@
+/* ==========================================================================
+   FOR SRI — animations.css
+   Keyframes, floating petals, scene transitions, reduced-motion support.
+   ========================================================================== */
+
+/* ---- Hint breathing ---- */
+
+@keyframes hint-breathe {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 1; }
+}
+
+/* ---- Envelope flap: rotates up and back; drops behind the pocket at 90° ---- */
+
+@keyframes flap-open {
+  0%   { transform: rotateX(0deg);   z-index: 4; }
+  49%  { transform: rotateX(88deg);  z-index: 4; }
+  50%  { transform: rotateX(92deg);  z-index: 1; }
+  100% { transform: rotateX(180deg); z-index: 1; }
+}
+
+/* ---- Wax seal fading away ---- */
+
+@keyframes seal-off {
+  0%   { opacity: 1; transform: translate(-50%, -50%) rotate(-5deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -62%) rotate(9deg) scale(0.72); }
+}
+
+/* ---- Scene transition (envelope gives way to the letter) ---- */
+
+body.is-reading .scene-envelope {
+  opacity: 0;
+  transform: translateY(28px) scale(0.97);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.72s ease,
+    transform 0.72s var(--ease-soft),
+    visibility 0s linear 0.74s;
+}
+
+body.is-reading .scene-letter {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.8s ease 0.1s;
+}
+
+body.is-open-complete .scene-envelope { display: none; }
+
+/* ---- Floating petals (envelope scene only, very quiet) ---- */
+
+.petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.petals span {
+  position: absolute;
+  top: -7vh;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  opacity: var(--o);
+  background-color: var(--c);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 0 C20 8 21 19 12 32 C3 19 4 8 12 0 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 0 C20 8 21 19 12 32 C3 19 4 8 12 0 Z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  animation: petal-fall var(--d) linear infinite;
+  animation-delay: var(--dl);
+  will-change: transform;
+}
+
+@keyframes petal-fall {
+  0%   { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+  25%  { transform: translate3d(2.6vw, 26vh, 0) rotate(95deg); }
+  50%  { transform: translate3d(-1.6vw, 55vh, 0) rotate(185deg); }
+  75%  { transform: translate3d(2.1vw, 82vh, 0) rotate(272deg); }
+  100% { transform: translate3d(-1vw, 112vh, 0) rotate(368deg); }
+}
+
+/* ---- Reduced motion: calm, simple, always readable ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  .petals { display: none !important; }
+
+  .page-hint { animation: none !important; }
+
+  .envelope-inner,
+  .env-letter-peek { transition: none !important; }
+
+  .env-flap { animation: none !important; }
+
+  .env-seal { animation-duration: 0.15s !important; }
+
+  body.is-reading .scene-envelope,
+  body.is-reading .scene-letter {
+    transition-duration: 0.2s !important;
+    transition-delay: 0s !important;
+  }
+
+  .letter-flourish { transition-duration: 0.3s !important; transition-delay: 0s !important; }
+}
